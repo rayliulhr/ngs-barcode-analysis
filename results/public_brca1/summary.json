@@ -1,0 +1,38 @@
+{
+  "n_library_barcodes": 20909,
+  "n_variants": 663,
+  "count_type": "reads",
+  "level": "variant",
+  "metric": "hamming",
+  "max_distance": 1,
+  "umi_method": "none",
+  "pairs": [
+    [
+      "input",
+      "rep1_rd5"
+    ],
+    [
+      "input",
+      "rep2_rd5"
+    ]
+  ],
+  "s0": {
+    "r1": 1.6991536241063254,
+    "r2": 1.6834402760301337
+  },
+  "replicate_correlation": [
+    {
+      "rep_a": 1,
+      "rep_b": 2,
+      "n": 663,
+      "pearson": 0.8138466951880899,
+      "spearman": 0.8736853916206492
+    }
+  ],
+  "n_scored": 663,
+  "n_low_coverage": 0,
+  "n_hits_enriched": 5,
+  "n_hits_depleted": 158,
+  "whitelist_collisions": 122,
+  "jackpot_barcodes": 0
+}

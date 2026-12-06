@@ -202,12 +202,14 @@ def run(cfg: Config, write: bool = True, report: bool = True, truth_fn=None, log
     counts = mols if cfg.count_type == "molecules" else reads
     cov = pd.DataFrame([{"sample": c, "count_type": cfg.count_type, **coverage_stats(counts[c])} for c in names])
     jp = []
-    for r in results:
+    # jackpots need UMIs: without them a barcode's reads cannot be split into molecules
+    for r in (results if cfg.structure.umi is not None else []):
         j = jackpots(pd.Series(r.reads), pd.Series(r.top_molecule_reads), pd.Series(r.molecules),
                      cfg.jackpot_min_reads, cfg.jackpot_min_share)
         j.insert(0, "sample", r.name)
         jp.append(j.rename_axis("barcode").reset_index())
-    jp = pd.concat(jp, ignore_index=True) if jp else pd.DataFrame()
+    jp = pd.concat(jp, ignore_index=True) if jp else pd.DataFrame(
+        columns=["sample", "barcode", "reads", "molecules", "top_molecule_reads", "top_share", "reads_per_molecule"])
     coll = pd.DataFrame(whitelist_collisions(wl, cfg.metric, cfg.max_distance),
                         columns=["barcode_a", "barcode_b", "distance"])
 
@@ -240,7 +242,8 @@ def run(cfg: Config, write: bool = True, report: bool = True, truth_fn=None, log
         o = Path(cfg.output)
         o.mkdir(parents=True, exist_ok=True)
         reads.to_csv(o / "counts_reads.csv")
-        mols.to_csv(o / "counts_molecules.csv")
+        if cfg.structure.umi is not None:
+            mols.to_csv(o / "counts_molecules.csv")
         assignment.to_csv(o / "assignment_qc.csv", index=False)
         cov.to_csv(o / "coverage_qc.csv", index=False)
         jp.to_csv(o / "jackpots.csv", index=False)

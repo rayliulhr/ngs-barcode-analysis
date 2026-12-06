@@ -1,3 +1,4 @@
+import bz2
 import gzip
 
 import pytest
@@ -56,3 +57,10 @@ def test_quality_filter():
     assert qf.region_ok("ACGT", "IIII") == (True, "")
     assert qf.region_ok("ACNT", "IIII") == (False, "n_in_region")
     assert qf.region_ok("ACGT", "II#I") == (False, "low_region_quality")
+
+
+def test_bzip2(tmp_path):
+    p = tmp_path / "x.fq.bz2"
+    with bz2.open(p, "wt") as fh:
+        fh.write("@a\nACGT\n+\nIIII\n@b\nGGGG\n+\nIIII\n")
+    assert [r.seq for r in read_fastq(p)] == ["ACGT", "GGGG"]

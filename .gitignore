@@ -6,3 +6,5 @@ __pycache__/
 data/simulated/
 data/benchmark/
 .DS_Store
+results/public_brca1/enrichment_barcodes.csv
+data/public/raw/

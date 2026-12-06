@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import bz2
 import gzip
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,11 +21,13 @@ def _open(path: str | Path):
         magic = fh.read(2)
     if magic == b"\x1f\x8b":
         return gzip.open(path, "rt", encoding="ascii")
+    if magic == b"BZ":
+        return bz2.open(path, "rt", encoding="ascii")
     return open(path, "rt", encoding="ascii")
 
 
 def read_fastq(path: str | Path) -> Iterator[Read]:
-    """Yield reads one at a time. Plain or gzip input (detected from the file, not the name).
+    """Yield reads one at a time. Plain, gzip or bzip2 input (detected from the file, not the name).
 
     Raises ValueError on a malformed record (missing '@' / '+', or sequence and quality of unequal length).
     """

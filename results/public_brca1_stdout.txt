@@ -1,0 +1,37 @@
+Barcode map: 20,909 barcodes, 663 variants; barcodes by class: {'missense': 12737, 'wild type': 6000, 'nonsense': 1017, 'synonymous': 1155}
+input: 3,858,865 reads, 3,641,762 with barcode, 3,641,762 assigned (19.4 s)
+rep1_rd2: 714,108 reads, 633,973 with barcode, 633,973 assigned (3.3 s)
+rep1_rd5: 1,229,953 reads, 1,110,630 with barcode, 1,110,630 assigned (7.3 s)
+rep2_rd2: 399,255 reads, 354,934 with barcode, 354,934 assigned (2.5 s)
+rep2_rd5: 659,729 reads, 586,218 with barcode, 586,218 assigned (3.4 s)
+
+Assignment: exact only vs Hamming <= 1 (fractions of reads passing quality)
+  sample   reads  pass_quality  frac_pass_quality  exact  corrected_h1  ambiguous_h1  unassigned_h1  assigned_exact_only  assigned_h1
+   input 3858865     3641762.0             0.9437    1.0           0.0           0.0            0.0                  1.0          1.0
+rep1_rd2  714108      633973.0             0.8878    1.0           0.0           0.0            0.0                  1.0          1.0
+rep1_rd5 1229953     1110630.0             0.9030    1.0           0.0           0.0            0.0                  1.0          1.0
+rep2_rd2  399255      354934.0             0.8890    1.0           0.0           0.0            0.0                  1.0          1.0
+rep2_rd5  659729      586218.0             0.8886    1.0           0.0           0.0            0.0                  1.0          1.0
+
+Checks by round (variant level; low-coverage variants not scored)
+                                0      1
+round                         rd2    rd5
+scored                        663    663
+low_coverage                    0      0
+rep_pearson                 0.852  0.814
+rep_spearman                0.886  0.874
+auc_synonymous_vs_nonsense  0.844  0.886
+hits_depleted                 102    158
+hits_enriched                   7      5
+n_wild type                     1      1
+median_lfc_wild type        0.409  0.859
+n_synonymous                   87     87
+median_lfc_synonymous      -0.033  0.018
+n_missense                    546    546
+median_lfc_missense        -0.747  -1.71
+n_nonsense                     29     29
+median_lfc_nonsense        -1.651 -3.231
+n_multiple                      0      0
+median_lfc_multiple           NaN    NaN
+nonsense_depleted_hits         11     19
+synonymous_hits                14     11

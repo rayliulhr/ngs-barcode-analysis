@@ -4,9 +4,9 @@
 
 `bcscreen` is a small, tested Python package and command-line tool for the counting side of pooled NGS screens with DNA-barcoded libraries, such as variant libraries, deep mutational scans or barcoded protein libraries. It turns FASTQ files into barcode and UMI counts, corrects sequencing errors against the library design, removes PCR duplicates, scores enrichment between pre- and post-selection samples, and writes QC tables and an HTML report.
 
-> **Data:** every read in this repository is **synthetic**. It comes from the simulator in `bcscreen.simulate`, which knows the true barcode, UMI, molecule count and effect behind every read. No laboratory data are used. The numbers below show how the software behaves on simulated screens, not results of a real selection.
+> **Data:** the validation uses **synthetic** reads from the simulator in `bcscreen.simulate`, which knows the true barcode, UMI, molecule count and effect behind every read. One public data set (the Enrich2 example subset of a BRCA1 deep mutational scan, CC-BY-SA-4.0) is also analysed; it is downloaded by a script and not redistributed (see [Public data check](#public-data-check-brca1-deep-mutational-scan)). No laboratory data of the author are used. Simulated numbers show how the software behaves on simulated screens, not results of a real selection.
 >
-> **AI assistance:** the code was written with AI assistance (Claude). It is checked by 35 pytest tests, including a brute-force reference for the error-correction index and end-to-end recovery of simulated ground truth, and by the benchmark below.
+> **AI assistance:** the code was written with AI assistance (Claude). It is checked by 36 pytest tests, including a brute-force reference for the error-correction index and end-to-end recovery of simulated ground truth, and by the benchmark below.
 
 ![recovery of simulated effects](docs/example_truth.png)
 
@@ -18,7 +18,7 @@ In a pooled screen the readout is a table of counts. How well that table is buil
 
 | Step | Method (module) |
 |---|---|
-| Read | Streaming FASTQ or FASTQ.gz, single- or paired-end, gzip detected from the file. Paired files are checked for read-name sync. Reads fail if mean Phred < 20, or if the barcode or UMI holds an N or a base below Q10 (all settable) (`fastq`) |
+| Read | Streaming FASTQ, FASTQ.gz or FASTQ.bz2, single- or paired-end, gzip detected from the file. Paired files are checked for read-name sync. Reads fail if mean Phred < 20, or if the barcode or UMI holds an N or a base below Q10 (all settable) (`fastq`) |
 | Extract | Read structure from YAML. Each element (barcode, UMI) sits on R1 or R2 and is placed either at a fixed offset or between constant flanking sequences, which are found with up to one mismatch. With both flanks, insertions and deletions in the barcode are kept as a length change so they can be corrected. Reasons for failure are counted (`extract`) |
 | Correct | Map to the library whitelist by Hamming or Levenshtein distance up to a set radius. A pigeonhole index (radius + 1 exact segments, shifted by up to the radius) limits the comparisons. Each barcode is called exact, corrected, ambiguous (tie for closest) or unassigned. Whitelist pairs within twice the radius are reported as collision risks (`correct`) |
 | Deduplicate | UMI deduplication per barcode: `unique`, or `directional` (a simplified version of the UMI-tools rule: UMI *a* absorbs a one-mismatch neighbour *b* if count(a) ≥ 2·count(b) − 1) (`umi`) |
@@ -32,7 +32,7 @@ In a pooled screen the readout is a table of counts. How well that table is buil
 
 ```bash
 pip install -e ".[test]"
-pytest                               # 35 tests, about 15 s
+pytest                               # 36 tests, about 15 s
 python examples/run_example.py       # simulate 1.2 M read pairs, run the pipeline, compare with truth (~30 s)
 python examples/benchmark.py         # ground-truth benchmark (~10 min)
 ```
@@ -135,9 +135,38 @@ Recall levels off at about 30 molecules per barcode (about 100 per variant) in t
 
 With the default filter almost no UMI errors get through, so directional clustering has nothing to fix and slightly undercounts (it can merge two real UMIs one mismatch apart), and filtered reads take some single-read molecules with them. Without the filter, sequencing errors in UMIs make `unique` overcount, and directional clustering removes them and keeps nearly every molecule. So directional deduplication lets a pipeline keep more reads instead of filtering hard.
 
+## Public data check: BRCA1 deep mutational scan
+
+`examples/fetch_enrich2_example.sh` downloads the [Enrich2 example data set](https://github.com/FowlerLab/Enrich2-Example) (about 87 MB, SHA-256 checked) into `data/public/raw/`; `examples/public_brca1.py` runs the pipeline on it (about 2 minutes). The data are a small subset of a deep mutational scan of the BRCA1 RING domain selected for E3 ubiquitin ligase activity (Starita et al., *Genetics* 2015), distributed by the Fowler lab under CC-BY-SA-4.0. The raw reads are not redistributed here. The derived tables in [`results/public_brca1/`](results/public_brca1/) carry the same license (see the NOTICE file there). The barcode-level enrichment table (4.6 MB) is not committed; the script regenerates it.
+
+Design, taken from the repository's Enrich2 configuration: single-end 16-nt reads that are the barcode itself; one input library shared by two replicate selections, sampled at rounds 2 and 5; a map of 20,909 barcodes to 90-nt variant sequences (30 codons); reads with any base below Q20 dropped. There are no UMIs, so read counts are scored. Variants were labelled by translating against the wild type: 663 variants (546 missense, 29 nonsense, 87 synonymous, wild type). Wild type and synonymous variants are the controls.
+
+Real data have no ground truth, so the checks are internal ones ([`results/public_brca1_stdout.txt`](results/public_brca1_stdout.txt), [`biology_checks.csv`](results/public_brca1/biology_checks.csv)):
+
+| | round 2 vs input | round 5 vs input |
+|---|---|---|
+| reads (input 3,858,865) | 714,108 + 399,255 | 1,229,953 + 659,729 |
+| median log2 score: synonymous / missense / nonsense | −0.03 / −0.75 / −1.65 | 0.02 / −1.71 / −3.23 |
+| nonsense vs synonymous separation (AUC) | 0.84 | 0.89 |
+| replicate Pearson / Spearman (663 variants) | 0.85 / 0.89 | 0.81 / 0.87 |
+| depleted / enriched hits (FDR < 0.05, \|log2\| ≥ 1) | 102 / 7 | 158 / 5 |
+| nonsense variants called depleted (of 29) | 11 | 19 |
+| synonymous variants called as hits | 14 | 11 |
+
+![BRCA1 scores by variant class](docs/public_brca1_score_by_class.png)
+
+What this shows and what it does not:
+- The scores behave as expected for a loss-of-function selection. Stop codons in the RING domain are depleted, more so at round 5 than at round 2, and missense variants fall in between.
+- 94 % of input reads (89-90 % of selected reads) passed the Q20 filter. Every read that passed matched a map barcode exactly. Even with no quality filter, all reads checked (`rep2_rd2`, 399,255) were in the map. So this subset appears to contain only mapped barcodes, and it says nothing about error correction.
+- 11 synonymous variants pass the hit thresholds at round 5. Most rest on 1-12 barcodes and are depleted in both replicates (for example 355 input reads → 1 and 0 selected reads). Because the replicates share one input sample, an input-side problem (such as a mislinked barcode) looks the same in both replicates. The pipeline cannot tell that apart from a real effect. The control-derived noise term is large here (1.7 log2 per replicate), so scores are conservative overall, but it does not remove these cases.
+- Barcode QC found 122 pairs of map barcodes within 2 substitutions of each other. Hamming ≤ 1 correction could split a read between such a pair (it would be called ambiguous), so for this map exact matching or a radius of 1 with ambiguity reporting is the safe choice.
+- The replicate correlations are inflated by the shared input, because input noise is common to both replicates.
+- The scores were not compared with Enrich2's published output for this data set.
+
 ## Limitations
 
-- **Simulated data only.** The pipeline has not been run on a real sequencing run. Real data have error profiles, chimeras (template switching during PCR), index hopping and adapter structures the simulator does not model. A public data set was not added in this version.
+- **Validation is mostly on simulated data.** Real data have error profiles, chimeras (template switching during PCR), index hopping and adapter structures the simulator does not model. The one public data set used has no UMIs, no flanking sequence and no unmapped reads, so it tests counting and scoring on real reads but not extraction, error correction or UMI deduplication.
+- Shared input samples are not modelled: when replicates share one input library (as in the public example), input-side artefacts appear in every replicate and the replicate-noise term cannot catch them.
 - The library design file (barcode → variant) is taken as given. Building it, usually from long reads that link barcode to variant, is not covered.
 - The enrichment model is a log-ratio with a control-derived noise term, not a negative-binomial GLM (DESeq2, edgeR or MAGeCK style). It handles two-timepoint designs (pre vs post) with paired replicates; it does not fit time series or multiple selection rounds. The noise term relies on enough well-covered controls; with few controls it is estimated loosely (in the example one replicate's term was 0.16 and the other's 0).
 - Directional UMI clustering follows the UMI-tools rule in a simplified form (one-mismatch edges only, no UMI-tools "adjacency" or "cluster" variants). UMIs are taken from a fixed position; there is no UMI-on-barcode-read trimming beyond the read structure.
@@ -148,8 +177,8 @@ With the default filter almost no UMI errors get through, so directional cluster
 
 ```
 src/bcscreen/   fastq, extract, correct, umi, enrich, qc, pipeline, report, simulate, evaluate, CLI (__main__)
-tests/          35 pytest tests (brute-force reference for correction, UMI rules, enrichment calibration, end to end)
-examples/       run_example.py, benchmark.py
+tests/          36 pytest tests (brute-force reference for correction, UMI rules, enrichment calibration, end to end)
+examples/       run_example.py, benchmark.py, fetch_enrich2_example.sh, public_brca1.py
 results/        example outputs (count tables, enrichment, QC, report.html) and benchmark CSVs
 docs/           figures
 ```

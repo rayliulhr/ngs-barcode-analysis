@@ -1,0 +1,6 @@
+sample,reads,fail_barcode_low_region_quality,fail_low_mean_quality,with_barcode,reads_exact,frac_exact,reads_corrected,frac_corrected,reads_ambiguous,frac_ambiguous,reads_unassigned,frac_unassigned,unique_exact,unique_corrected,unique_ambiguous,unique_unassigned,molecules,reads_per_molecule
+input,3858865,201509,15594,3641762,3641762,1.0,0,0.0,0,0.0,0,0.0,20325,0,0,0,3641762,1.0
+rep1_rd2,714108,78760,1375,633973,633973,1.0,0,0.0,0,0.0,0,0.0,12977,0,0,0,633973,1.0
+rep1_rd5,1229953,116483,2840,1110630,1110630,1.0,0,0.0,0,0.0,0,0.0,8165,0,0,0,1110630,1.0
+rep2_rd2,399255,43550,771,354934,354934,1.0,0,0.0,0,0.0,0,0.0,11075,0,0,0,354934,1.0
+rep2_rd5,659729,72750,761,586218,586218,1.0,0,0.0,0,0.0,0,0.0,7189,0,0,0,586218,1.0

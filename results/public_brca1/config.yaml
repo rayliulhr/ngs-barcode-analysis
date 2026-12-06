@@ -1,0 +1,44 @@
+library: library.csv
+samples:
+- name: input
+  condition: input
+  replicate: 1
+  r1: ../../data/public/raw/BRCA1_input_sample.fq.bz2
+- name: rep1_rd2
+  condition: rd2
+  replicate: 1
+  r1: ../../data/public/raw/BRCA1_rep1_rd2.fq.bz2
+- name: rep1_rd5
+  condition: rd5
+  replicate: 1
+  r1: ../../data/public/raw/BRCA1_rep1_rd5.fq.bz2
+- name: rep2_rd2
+  condition: rd2
+  replicate: 2
+  r1: ../../data/public/raw/BRCA1_rep2_rd2.fq.bz2
+- name: rep2_rd5
+  condition: rd5
+  replicate: 2
+  r1: ../../data/public/raw/BRCA1_rep2_rd5.fq.bz2
+read_structure:
+  barcode:
+    read: R1
+    mode: fixed
+    start: 0
+    length: 16
+quality:
+  min_mean_quality: 20
+  min_region_quality: 20
+  max_n: 0
+correction:
+  metric: hamming
+  max_distance: 1
+enrichment:
+  reference: input
+  selected: rd5
+  level: variant
+  pseudocount: 0.5
+  min_input_count: 10
+  fdr: 0.05
+  min_abs_lfc: 1.0
+output: .

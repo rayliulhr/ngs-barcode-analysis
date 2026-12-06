@@ -98,6 +98,9 @@ def test_single_end_without_umi(tmp_path):
     assert reads["post"].tolist() == [100, 100, 400, 25]
     e = pd.read_csv(tmp_path / "out" / "enrichment_barcodes.csv", index_col=0)
     assert e.loc["GATCGATCGA", "lfc"] > 1.9 and e.loc["CCCCAAAAGG", "lfc"] < -1.9
+    # no UMIs: no jackpot calls and no molecule table
+    assert len(pd.read_csv(tmp_path / "out" / "jackpots.csv")) == 0
+    assert not (tmp_path / "out" / "counts_molecules.csv").exists()
 
 
 def test_replicate_pairs():
