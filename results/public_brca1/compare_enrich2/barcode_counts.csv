@@ -1,0 +1,6 @@
+sample,enrich2_reads_counted,bcscreen_reads_counted,enrich2_reads_filtered,enrich2_barcodes,bcscreen_barcodes,shared_barcodes,only_enrich2,only_bcscreen,identical_counts,max_abs_difference
+input,3641762,3641762,217103,20325,20325,20325,0,0,20325,0
+rep1_rd2,633973,633973,80135,12977,12977,12977,0,0,12977,0
+rep1_rd5,1110630,1110630,119323,8165,8165,8165,0,0,8165,0
+rep2_rd2,354934,354934,44321,11075,11075,11075,0,0,11075,0
+rep2_rd5,586218,586218,73511,7189,7189,7189,0,0,7189,0

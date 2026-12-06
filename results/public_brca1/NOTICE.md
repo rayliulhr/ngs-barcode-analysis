@@ -9,3 +9,7 @@ The source data are licensed under the Creative Commons Attribution-ShareAlike 4
 (CC-BY-SA-4.0). The derived files in this folder are shared under the same license. Changes made: reads were
 counted, barcodes were mapped to variants, variants were labelled by translation against the wild type, and
 enrichment scores were computed with bcscreen. The rest of this repository (code) is MIT-licensed.
+
+The files in `compare_enrich2/` also use Enrich2's own results for this data set
+(Enrich2-Example-Results_2025-01-17_v2-0-0.tar.gz from the same repository, CC-BY-SA-4.0; checksum in
+examples/fetch_enrich2_results.sh): its barcode -> variant labels, counts and scores were compared with bcscreen's.

@@ -161,11 +161,32 @@ What this shows and what it does not:
 - 11 synonymous variants pass the hit thresholds at round 5. Most rest on 1-12 barcodes and are depleted in both replicates (for example 355 input reads → 1 and 0 selected reads). Because the replicates share one input sample, an input-side problem (such as a mislinked barcode) looks the same in both replicates. The pipeline cannot tell that apart from a real effect. The control-derived noise term is large here (1.7 log2 per replicate), so scores are conservative overall, but it does not remove these cases.
 - Barcode QC found 122 pairs of map barcodes within 2 substitutions of each other. Hamming ≤ 1 correction could split a read between such a pair (it would be called ambiguous), so for this map exact matching or a radius of 1 with ambiguity reporting is the safe choice.
 - The replicate correlations are inflated by the shared input, because input noise is common to both replicates.
-- The scores were not compared with Enrich2's published output for this data set.
+
+### Comparison with Enrich2's own results
+
+The Enrich2 repository also ships its own results for this data set (16.9 MB tarball, CC-BY-SA-4.0). `examples/fetch_enrich2_results.sh` downloads it (SHA-256 checked, not committed) and `examples/compare_enrich2.py` compares it with bcscreen's output ([`results/public_brca1_vs_enrich2_stdout.txt`](results/public_brca1_vs_enrich2_stdout.txt), [`results/public_brca1/compare_enrich2/`](results/public_brca1/compare_enrich2/)). Enrich2 names variants at DNA level, so this comparison uses Enrich2's barcode → variant labels (1,963 variants) instead of the protein-level grouping above.
+
+| level | result |
+|---|---|
+| Barcode read counts (5 samples, Q20, exact match) | identical for every barcode (20,325 input barcodes; same reads kept and dropped) |
+| Variant read counts (Enrich2's labels) | identical (1,441 Rep1 and 1,374 Rep2 variants) |
+| Round-5 log ratio, per replicate (same quantity in both tools) | Pearson 1.000; values differ only by a constant 0.86 log2, because Enrich2 normalises to wild type and bcscreen to the median of synonymous controls |
+| bcscreen score vs Enrich2 per-replicate regression score (3 timepoints) | Pearson 0.98 / 0.98, Spearman 0.99 / 0.98 |
+| bcscreen combined score vs Enrich2 combined score | Pearson 0.99, Spearman 0.99 (1,288 variants) |
+
+![bcscreen vs Enrich2](docs/public_brca1_vs_enrich2.png)
+
+How to read this: identical counts confirm that reading, quality filtering, barcode matching and aggregation agree with an established tool on real reads. The perfect per-replicate ratio correlation follows from identical counts and the same pseudocount (0.5); it checks the arithmetic, not the model. The scores rank variants almost the same way even though Enrich2 fits all three timepoints and bcscreen uses only round 5 vs input.
+
+The significance calls differ a lot. At 5 % FDR (BH on Enrich2's p-values against wild type; no fold-change cutoff for either tool), of 1,287 variants both tools call 308, Enrich2 alone calls 705 and bcscreen alone 4. Two reasons, both measured:
+- **Reference.** Wild type sits 0.86 log2 above the median synonymous variant. Enrich2 tests against wild type, so 53 of 76 synonymous variants are significant there; bcscreen tests against the control median and calls 9 of 76.
+- **Error model.** bcscreen's standard errors are a median 2.9 times Enrich2's, because its control-derived noise term is large on this data set (1.7 log2 per replicate).
+
+Neither set of calls is ground truth. bcscreen is the more conservative of the two here; with only two replicates sharing one input, neither tool's error estimate can be checked from these data alone.
 
 ## Limitations
 
-- **Validation is mostly on simulated data.** Real data have error profiles, chimeras (template switching during PCR), index hopping and adapter structures the simulator does not model. The one public data set used has no UMIs, no flanking sequence and no unmapped reads, so it tests counting and scoring on real reads but not extraction, error correction or UMI deduplication.
+- **Validation is mostly on simulated data.** Real data have error profiles, chimeras (template switching during PCR), index hopping and adapter structures the simulator does not model. The one public data set used has no UMIs, no flanking sequence and no unmapped reads, so it tests counting and scoring on real reads (counts match Enrich2's exactly) but not extraction, error correction or UMI deduplication.
 - Shared input samples are not modelled: when replicates share one input library (as in the public example), input-side artefacts appear in every replicate and the replicate-noise term cannot catch them.
 - The library design file (barcode → variant) is taken as given. Building it, usually from long reads that link barcode to variant, is not covered.
 - The enrichment model is a log-ratio with a control-derived noise term, not a negative-binomial GLM (DESeq2, edgeR or MAGeCK style). It handles two-timepoint designs (pre vs post) with paired replicates; it does not fit time series or multiple selection rounds. The noise term relies on enough well-covered controls; with few controls it is estimated loosely (in the example one replicate's term was 0.16 and the other's 0).
@@ -178,7 +199,8 @@ What this shows and what it does not:
 ```
 src/bcscreen/   fastq, extract, correct, umi, enrich, qc, pipeline, report, simulate, evaluate, CLI (__main__)
 tests/          36 pytest tests (brute-force reference for correction, UMI rules, enrichment calibration, end to end)
-examples/       run_example.py, benchmark.py, fetch_enrich2_example.sh, public_brca1.py
+examples/       run_example.py, benchmark.py, fetch_enrich2_example.sh, public_brca1.py,
+                fetch_enrich2_results.sh, compare_enrich2.py
 results/        example outputs (count tables, enrichment, QC, report.html) and benchmark CSVs
 docs/           figures
 ```

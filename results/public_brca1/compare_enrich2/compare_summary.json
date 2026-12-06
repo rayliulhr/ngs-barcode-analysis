@@ -1,0 +1,175 @@
+{
+  "barcode_counts": [
+    {
+      "sample": "input",
+      "enrich2_reads_counted": 3641762,
+      "bcscreen_reads_counted": 3641762,
+      "enrich2_reads_filtered": 217103,
+      "enrich2_barcodes": 20325,
+      "bcscreen_barcodes": 20325,
+      "shared_barcodes": 20325,
+      "only_enrich2": 0,
+      "only_bcscreen": 0,
+      "identical_counts": 20325,
+      "max_abs_difference": 0
+    },
+    {
+      "sample": "rep1_rd2",
+      "enrich2_reads_counted": 633973,
+      "bcscreen_reads_counted": 633973,
+      "enrich2_reads_filtered": 80135,
+      "enrich2_barcodes": 12977,
+      "bcscreen_barcodes": 12977,
+      "shared_barcodes": 12977,
+      "only_enrich2": 0,
+      "only_bcscreen": 0,
+      "identical_counts": 12977,
+      "max_abs_difference": 0
+    },
+    {
+      "sample": "rep1_rd5",
+      "enrich2_reads_counted": 1110630,
+      "bcscreen_reads_counted": 1110630,
+      "enrich2_reads_filtered": 119323,
+      "enrich2_barcodes": 8165,
+      "bcscreen_barcodes": 8165,
+      "shared_barcodes": 8165,
+      "only_enrich2": 0,
+      "only_bcscreen": 0,
+      "identical_counts": 8165,
+      "max_abs_difference": 0
+    },
+    {
+      "sample": "rep2_rd2",
+      "enrich2_reads_counted": 354934,
+      "bcscreen_reads_counted": 354934,
+      "enrich2_reads_filtered": 44321,
+      "enrich2_barcodes": 11075,
+      "bcscreen_barcodes": 11075,
+      "shared_barcodes": 11075,
+      "only_enrich2": 0,
+      "only_bcscreen": 0,
+      "identical_counts": 11075,
+      "max_abs_difference": 0
+    },
+    {
+      "sample": "rep2_rd5",
+      "enrich2_reads_counted": 586218,
+      "bcscreen_reads_counted": 586218,
+      "enrich2_reads_filtered": 73511,
+      "enrich2_barcodes": 7189,
+      "bcscreen_barcodes": 7189,
+      "shared_barcodes": 7189,
+      "only_enrich2": 0,
+      "only_bcscreen": 0,
+      "identical_counts": 7189,
+      "max_abs_difference": 0
+    }
+  ],
+  "variant_counts": [
+    {
+      "selection": "Rep1",
+      "timepoint": "c_0",
+      "sample": "input",
+      "enrich2_variants": 1441,
+      "identical_counts": 1441,
+      "max_abs_difference": 0.0
+    },
+    {
+      "selection": "Rep1",
+      "timepoint": "c_2",
+      "sample": "rep1_rd2",
+      "enrich2_variants": 1441,
+      "identical_counts": 1441,
+      "max_abs_difference": 0.0
+    },
+    {
+      "selection": "Rep1",
+      "timepoint": "c_5",
+      "sample": "rep1_rd5",
+      "enrich2_variants": 1441,
+      "identical_counts": 1441,
+      "max_abs_difference": 0.0
+    },
+    {
+      "selection": "Rep2",
+      "timepoint": "c_0",
+      "sample": "input",
+      "enrich2_variants": 1374,
+      "identical_counts": 1374,
+      "max_abs_difference": 0.0
+    },
+    {
+      "selection": "Rep2",
+      "timepoint": "c_2",
+      "sample": "rep2_rd2",
+      "enrich2_variants": 1374,
+      "identical_counts": 1374,
+      "max_abs_difference": 0.0
+    },
+    {
+      "selection": "Rep2",
+      "timepoint": "c_5",
+      "sample": "rep2_rd5",
+      "enrich2_variants": 1374,
+      "identical_counts": 1374,
+      "max_abs_difference": 0.0
+    }
+  ],
+  "rep1_ratio_difference_log2": {
+    "median": 0.878480617908814,
+    "mad": 6.661338147750939e-16,
+    "p95_abs_after_offset": 2.220446049250313e-15
+  },
+  "scores": [
+    {
+      "comparison": "Rep1: bcscreen log2(rd5/input) vs Enrich2 round-5 log ratio (log2)",
+      "n": 1441,
+      "pearson": 1.0,
+      "spearman": 0.9999999899739578
+    },
+    {
+      "comparison": "Rep1: bcscreen log2(rd5/input) vs Enrich2 regression score",
+      "n": 1441,
+      "pearson": 0.9833330616823471,
+      "spearman": 0.9901005055482368
+    },
+    {
+      "comparison": "Rep2: bcscreen log2(rd5/input) vs Enrich2 round-5 log ratio (log2)",
+      "n": 1374,
+      "pearson": 1.0,
+      "spearman": 0.9999999861214999
+    },
+    {
+      "comparison": "Rep2: bcscreen log2(rd5/input) vs Enrich2 regression score",
+      "n": 1374,
+      "pearson": 0.9787992282757633,
+      "spearman": 0.9817161214301233
+    },
+    {
+      "comparison": "combined: bcscreen score vs Enrich2 experiment score",
+      "n": 1288,
+      "pearson": 0.9870653154741929,
+      "spearman": 0.9890143642799898
+    }
+  ],
+  "n_variants": {
+    "enrich2_labels": 1963,
+    "bcscreen_scored": 1949,
+    "enrich2_experiment_scored": 1288,
+    "controls": 88
+  },
+  "significance_overlap_fdr05": {
+    "variants_compared": 1287,
+    "both": 308,
+    "enrich2_only": 705,
+    "bcscreen_only": 4,
+    "neither": 270,
+    "controls_compared": 76,
+    "controls_significant_enrich2": 53,
+    "controls_significant_bcscreen": 9,
+    "wt_minus_control_median_log2": 0.859277540452815,
+    "median_se_ratio_bcscreen_over_enrich2": 2.9091827064981475,
+    "note": "Enrich2 tests against wild type (score 0); bcscreen against the control median. No |lfc| cutoff. SE ratio compares both in natural-log units."
+  }
+}

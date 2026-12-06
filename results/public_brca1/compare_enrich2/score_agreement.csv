@@ -1,0 +1,6 @@
+comparison,n,pearson,spearman
+Rep1: bcscreen log2(rd5/input) vs Enrich2 round-5 log ratio (log2),1441,1.0,0.9999999899739578
+Rep1: bcscreen log2(rd5/input) vs Enrich2 regression score,1441,0.9833330616823471,0.9901005055482368
+Rep2: bcscreen log2(rd5/input) vs Enrich2 round-5 log ratio (log2),1374,1.0,0.9999999861214999
+Rep2: bcscreen log2(rd5/input) vs Enrich2 regression score,1374,0.9787992282757633,0.9817161214301233
+combined: bcscreen score vs Enrich2 experiment score,1288,0.9870653154741929,0.9890143642799898

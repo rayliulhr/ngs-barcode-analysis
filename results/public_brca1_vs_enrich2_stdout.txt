@@ -1,0 +1,51 @@
+Barcode read counts
+   sample  enrich2_reads_counted  bcscreen_reads_counted  enrich2_reads_filtered  enrich2_barcodes  bcscreen_barcodes  shared_barcodes  only_enrich2  only_bcscreen  identical_counts  max_abs_difference
+   input                3641762                 3641762                  217103             20325              20325            20325             0              0             20325                   0
+rep1_rd2                 633973                  633973                   80135             12977              12977            12977             0              0             12977                   0
+rep1_rd5                1110630                 1110630                  119323              8165               8165             8165             0              0              8165                   0
+rep2_rd2                 354934                  354934                   44321             11075              11075            11075             0              0             11075                   0
+rep2_rd5                 586218                  586218                   73511              7189               7189             7189             0              0              7189                   0
+
+Variant counts (Enrich2 variant labels)
+ selection timepoint   sample  enrich2_variants  identical_counts  max_abs_difference
+     Rep1       c_0    input              1441              1441                 0.0
+     Rep1       c_2 rep1_rd2              1441              1441                 0.0
+     Rep1       c_5 rep1_rd5              1441              1441                 0.0
+     Rep2       c_0    input              1374              1374                 0.0
+     Rep2       c_2 rep2_rd2              1374              1374                 0.0
+     Rep2       c_5 rep2_rd5              1374              1374                 0.0
+
+Score agreement (variants with enough input reads)
+                                                         comparison    n  pearson  spearman
+Rep1: bcscreen log2(rd5/input) vs Enrich2 round-5 log ratio (log2) 1441    1.000     1.000
+        Rep1: bcscreen log2(rd5/input) vs Enrich2 regression score 1441    0.983     0.990
+Rep2: bcscreen log2(rd5/input) vs Enrich2 round-5 log ratio (log2) 1374    1.000     1.000
+        Rep2: bcscreen log2(rd5/input) vs Enrich2 regression score 1374    0.979     0.982
+              combined: bcscreen score vs Enrich2 experiment score 1288    0.987     0.989
+
+ {
+ "rep1_ratio_difference_log2": {
+  "median": 0.878480617908814,
+  "mad": 6.661338147750939e-16,
+  "p95_abs_after_offset": 2.220446049250313e-15
+ },
+ "n_variants": {
+  "enrich2_labels": 1963,
+  "bcscreen_scored": 1949,
+  "enrich2_experiment_scored": 1288,
+  "controls": 88
+ },
+ "significance_overlap_fdr05": {
+  "variants_compared": 1287,
+  "both": 308,
+  "enrich2_only": 705,
+  "bcscreen_only": 4,
+  "neither": 270,
+  "controls_compared": 76,
+  "controls_significant_enrich2": 53,
+  "controls_significant_bcscreen": 9,
+  "wt_minus_control_median_log2": 0.859277540452815,
+  "median_se_ratio_bcscreen_over_enrich2": 2.9091827064981475,
+  "note": "Enrich2 tests against wild type (score 0); bcscreen against the control median. No |lfc| cutoff. SE ratio compares both in natural-log units."
+ }
+}

@@ -8,3 +8,4 @@ data/benchmark/
 .DS_Store
 results/public_brca1/enrichment_barcodes.csv
 data/public/raw/
+data/public/enrich2_results/

@@ -1,0 +1,7 @@
+selection,timepoint,sample,enrich2_variants,identical_counts,max_abs_difference
+Rep1,c_0,input,1441,1441,0.0
+Rep1,c_2,rep1_rd2,1441,1441,0.0
+Rep1,c_5,rep1_rd5,1441,1441,0.0
+Rep2,c_0,input,1374,1374,0.0
+Rep2,c_2,rep2_rd2,1374,1374,0.0
+Rep2,c_5,rep2_rd5,1374,1374,0.0
