@@ -1,0 +1,9 @@
+qc,method,sample,median_abs_rel_error,total_ratio
+default QC,unique,pre_rep1,0.024048192771084338,0.9769423142777092
+default QC,directional,pre_rep1,0.02702702702702703,0.9696161549078004
+default QC,unique,post_rep1,0.02108433734939759,0.9777805388167568
+default QC,directional,post_rep1,0.025,0.970025470584581
+no quality filter,unique,pre_rep1,0.02702702702702703,1.0261604076084136
+no quality filter,directional,pre_rep1,0.0,0.9951435657434599
+no quality filter,unique,post_rep1,0.02564102564102564,1.025563769646518
+no quality filter,directional,post_rep1,0.0,0.9940361558054296

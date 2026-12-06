@@ -1,0 +1,168 @@
+# NGS Barcode Analysis for Pooled Screens
+
+[![tests](https://github.com/rayliulhr/ngs-barcode-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/rayliulhr/ngs-barcode-analysis/actions/workflows/tests.yml)
+
+`bcscreen` is a small, tested Python package and command-line tool for the counting side of pooled NGS screens with DNA-barcoded libraries, such as variant libraries, deep mutational scans or barcoded protein libraries. It turns FASTQ files into barcode and UMI counts, corrects sequencing errors against the library design, removes PCR duplicates, scores enrichment between pre- and post-selection samples, and writes QC tables and an HTML report.
+
+> **Data:** every read in this repository is **synthetic**. It comes from the simulator in `bcscreen.simulate`, which knows the true barcode, UMI, molecule count and effect behind every read. No laboratory data are used. The numbers below show how the software behaves on simulated screens, not results of a real selection.
+>
+> **AI assistance:** the code was written with AI assistance (Claude). It is checked by 35 pytest tests, including a brute-force reference for the error-correction index and end-to-end recovery of simulated ground truth, and by the benchmark below.
+
+![recovery of simulated effects](docs/example_truth.png)
+
+## Why
+
+In a pooled screen the readout is a table of counts. How well that table is built (barcode extraction, error correction, PCR-duplicate removal, coverage checks) decides what the enrichment scores can say. This repository builds that step from the FASTQ up, tests each part against a known answer, and shows where it fails.
+
+## What it does
+
+| Step | Method (module) |
+|---|---|
+| Read | Streaming FASTQ or FASTQ.gz, single- or paired-end, gzip detected from the file. Paired files are checked for read-name sync. Reads fail if mean Phred < 20, or if the barcode or UMI holds an N or a base below Q10 (all settable) (`fastq`) |
+| Extract | Read structure from YAML. Each element (barcode, UMI) sits on R1 or R2 and is placed either at a fixed offset or between constant flanking sequences, which are found with up to one mismatch. With both flanks, insertions and deletions in the barcode are kept as a length change so they can be corrected. Reasons for failure are counted (`extract`) |
+| Correct | Map to the library whitelist by Hamming or Levenshtein distance up to a set radius. A pigeonhole index (radius + 1 exact segments, shifted by up to the radius) limits the comparisons. Each barcode is called exact, corrected, ambiguous (tie for closest) or unassigned. Whitelist pairs within twice the radius are reported as collision risks (`correct`) |
+| Deduplicate | UMI deduplication per barcode: `unique`, or `directional` (a simplified version of the UMI-tools rule: UMI *a* absorbs a one-mismatch neighbour *b* if count(a) ≥ 2·count(b) − 1) (`umi`) |
+| Count | Read and molecule count matrices (barcodes × samples), and variant-level sums when several barcodes tag one variant (`pipeline`) |
+| Enrichment | Frequencies with a pseudocount; log2 ratio post/pre per replicate, centred on the median of control (synonymous or wild-type) elements; Poisson sampling variance plus an extra replicate-noise term estimated from the controls; inverse-variance combination of replicates; z-test, Benjamini-Hochberg FDR; low-input elements flagged and not tested; replicate Pearson and Spearman (`enrich`) |
+| QC | Read fate per sample; library coverage (share of designed elements with ≥ 1, 10, 100 counts), Gini coefficient, 90/10 ratio, Lorenz curves; PCR jackpots (one UMI group holding ≥ 30 % of a barcode's ≥ 50 reads); whitelist collisions (`qc`) |
+| Report | Count tables, enrichment tables, QC tables, `summary.json` and a self-contained HTML report with figures (`report`) |
+| Simulate | Barcoded library with known effects, uneven abundance, replicate noise, UMIs, negative-binomial PCR with planted jackpots, quality-dependent substitutions, barcode indels, staggered reads and read-structure failures (`simulate`) |
+
+## Quick start
+
+```bash
+pip install -e ".[test]"
+pytest                               # 35 tests, about 15 s
+python examples/run_example.py       # simulate 1.2 M read pairs, run the pipeline, compare with truth (~30 s)
+python examples/benchmark.py         # ground-truth benchmark (~10 min)
+```
+
+Command line:
+
+```bash
+python -m bcscreen simulate data/sim              # writes FASTQ.gz, library.csv and config.yaml
+python -m bcscreen run data/sim/config.yaml       # count tables, enrichment, QC, report.html
+```
+
+A config for your own data (paths are relative to the config file):
+
+```yaml
+library: library.csv          # columns: barcode, variant (optional), control (optional, true/false)
+samples:
+  - {name: pre_rep1,  condition: pre,  replicate: 1, r1: pre1_R1.fastq.gz,  r2: pre1_R2.fastq.gz}
+  - {name: post_rep1, condition: post, replicate: 1, r1: post1_R1.fastq.gz, r2: post1_R2.fastq.gz}
+read_structure:
+  barcode: {read: R1, mode: flank, left_flank: GACTACGTAGCA, right_flank: TCGAGCTAGGCT, length: 18, flank_mismatches: 1}
+  umi:     {read: R2, mode: fixed, start: 0, length: 10}     # leave out if there is no UMI: reads are counted
+quality: {min_mean_quality: 20, min_region_quality: 10, max_n: 0}
+correction: {metric: levenshtein, max_distance: 1}           # or hamming
+umi: {method: directional}                                   # or unique
+enrichment: {reference: pre, selected: post, level: variant, pseudocount: 0.5, min_input_count: 10,
+             fdr: 0.05, min_abs_lfc: 1.0}
+output: results
+```
+
+From Python:
+
+```python
+from bcscreen import load_config, run
+out = run(load_config("config.yaml"))
+out["variant_enrichment"].query("hit").sort_values("lfc")
+```
+
+## Example run (simulated)
+
+`examples/run_example.py`, seed 7: 600 variants with 3 barcodes each (1,800 barcodes), 60 control variants, 30 enriched and 30 depleted variants (true log2 effect ±1 to ±3), 2 replicates, 4 samples, 1,207,804 read pairs. Output in [`results/example/`](results/example/) (open `report.html`), console log in [`results/example_stdout.txt`](results/example_stdout.txt).
+
+- **Reads:** about 10 % of reads fail QC or have no construct (planted low-quality reads and read-structure failures). Of reads with a barcode, 98.5 % match the whitelist exactly and 1.5 % are corrected.
+- **Error correction** (`pre_rep1`, Levenshtein ≤ 1): every read with an error-free barcode was assigned correctly. Of the 3,998 reads whose barcode carried a substitution or indel, 99.6 % were corrected to the true barcode, 0.4 % left unassigned and none assigned to a wrong barcode.
+- **UMI deduplication:** directional molecule counts were within 2.4-2.7 % (median per barcode) of the true number of molecules that produced reads. The total is 3 % low, mostly because molecules sequenced only once or twice are lost when those reads fail QC.
+- **Hits** (variant level, FDR < 0.05 and |log2| ≥ 1): 58 called, all 58 true, 0 false (precision 1.00, recall 0.97 of 60 true effects). RMSE of the estimated effect for true hits: 0.18 log2. Replicate Pearson r = 0.90 over all 600 variants (Spearman is low, 0.20, because 90 % of variants have no effect and differ only by noise).
+- **Jackpots:** 18 of the 20 planted PCR jackpots were flagged, plus 1 other barcode.
+
+| | |
+|---|---|
+| ![read fate](docs/example_read_fate.png) | ![reads vs molecules](docs/example_jackpots.png) |
+| ![volcano](docs/example_volcano.png) | ![Lorenz](docs/example_lorenz.png) |
+
+## Benchmark against ground truth (simulated)
+
+All numbers come from `examples/benchmark.py` (fixed seeds; CSVs and a text summary in [`results/`](results/), see [`results/benchmark_summary.txt`](results/benchmark_summary.txt)). Simulated screens use the default design above unless stated.
+
+**A. Error correction** (read level, `pre_rep1` and `post_rep1`, seed 7; whitelist barcodes are at least 3 substitutions apart by design):
+
+| correction | reads with a barcode error: assigned correctly | left unassigned | assigned to a wrong barcode | all reads with a barcode: correct |
+|---|---|---|---|---|
+| none | 0 % | 100 % | 0 % | 98.52 % |
+| Hamming ≤ 1 | 38.7 % | 61.3 % | 0 % | 99.09 % |
+| Levenshtein ≤ 1 | 99.7 % | 0.3 % | 0 % | 99.995 % |
+| Levenshtein ≤ 2 | 100 % | 0 % | 0 % | 100 % |
+
+Most barcode errors that pass the quality filter in this simulation are insertions or deletions (simulated at 0.05 % per base, against quality-dependent substitutions), so Hamming distance cannot fix them; extracting the barcode between two flanks and matching by edit distance can. How large that gap is in real data depends on the sequencer's indel rate. Ambiguous reads were 0 % here because the designed barcodes are well separated. The pigeonhole index returns the same answer as a brute-force search in the tests, including ties.
+
+**B. Hit calling across 5 simulated screens** (seeds 1-5; variant level; 60 true effects per screen, |log2| 1-3):
+
+| counts scored | precision | recall (mean, range) | null variants with p < 0.05 | effect RMSE (log2) |
+|---|---|---|---|---|
+| molecules, directional UMI | 1.00 | 0.96 (0.93-0.98) | 5.7 % | 0.19 |
+| same, without the control noise term | 1.00 | 0.96 (0.95-0.98) | 12.0 % | 0.19 |
+| molecules, unique UMI | 1.00 | 0.96 (0.93-0.98) | 5.9 % | 0.19 |
+| reads (no deduplication) | 1.00 | 0.95 (0.93-0.97) | 9.1 % | 0.25 |
+
+- Precision is 1.00 in every run, but this is an easy case: simulated effects are either 0 or at least 1 log2 unit, and hits need |log2| ≥ 1. Real screens have a continuum of small effects.
+- The control-derived noise term matters for calibration. With counting error alone, 12 % of null variants have p < 0.05 (nominal 5 %), because replicate-level noise is ignored. With the term the rate is 5.7 %.
+- Scoring raw reads inflates the error: PCR amplification noise and jackpots add variance that molecule counts remove (null p < 0.05 rate 9.1 %, effect RMSE 0.25 vs 0.19 log2). At barcode level a test confirms that planted jackpots in post-selection samples raise read-based enrichment by more than 0.5 log2 (median) relative to molecule-based enrichment.
+- Molecule counts against truth (20 samples): directional 2.5 % median per-barcode error, unique 2.2 %, reads 180 % (2.8 reads per molecule on average).
+
+**C. Sequencing depth** (seed 21; molecules per sample):
+
+| molecules per barcode | variants with too little input (not tested) | replicate Pearson r | recall | precision |
+|---|---|---|---|---|
+| 8 | 84 / 600 | 0.64 | 0.72 | 1.00 |
+| 17 | 4 / 600 | 0.73 | 0.90 | 1.00 |
+| 33 | 0 | 0.82 | 0.98 | 1.00 |
+| 67 | 0 | 0.88 | 0.97 | 1.00 |
+| 133 | 0 | 0.92 | 0.98 | 1.00 |
+
+Recall levels off at about 30 molecules per barcode (about 100 per variant) in this design. Below that, low input coverage removes variants from testing.
+
+**D. UMI errors** (seed 7, mean of 2 samples; median per-barcode error of molecule counts against truth):
+
+| quality filter | unique UMIs | directional |
+|---|---|---|
+| default (mean Q ≥ 20, UMI and barcode bases ≥ Q10) | 2.3 % (total 0.977× truth) | 2.6 % (0.970×) |
+| none | 2.6 % (1.026×) | 0.0 % (0.995×) |
+
+With the default filter almost no UMI errors get through, so directional clustering has nothing to fix and slightly undercounts (it can merge two real UMIs one mismatch apart), and filtered reads take some single-read molecules with them. Without the filter, sequencing errors in UMIs make `unique` overcount, and directional clustering removes them and keeps nearly every molecule. So directional deduplication lets a pipeline keep more reads instead of filtering hard.
+
+## Limitations
+
+- **Simulated data only.** The pipeline has not been run on a real sequencing run. Real data have error profiles, chimeras (template switching during PCR), index hopping and adapter structures the simulator does not model. A public data set was not added in this version.
+- The library design file (barcode → variant) is taken as given. Building it, usually from long reads that link barcode to variant, is not covered.
+- The enrichment model is a log-ratio with a control-derived noise term, not a negative-binomial GLM (DESeq2, edgeR or MAGeCK style). It handles two-timepoint designs (pre vs post) with paired replicates; it does not fit time series or multiple selection rounds. The noise term relies on enough well-covered controls; with few controls it is estimated loosely (in the example one replicate's term was 0.16 and the other's 0).
+- Directional UMI clustering follows the UMI-tools rule in a simplified form (one-mismatch edges only, no UMI-tools "adjacency" or "cluster" variants). UMIs are taken from a fixed position; there is no UMI-on-barcode-read trimming beyond the read structure.
+- Pure Python. About 90,000 read pairs per second on a laptop (one core). That is fine for screens of a few million reads per sample; large runs need parallel processing or a compiled extractor.
+- Variable-length barcodes are only supported in flank mode with both flanks.
+
+## Layout
+
+```
+src/bcscreen/   fastq, extract, correct, umi, enrich, qc, pipeline, report, simulate, evaluate, CLI (__main__)
+tests/          35 pytest tests (brute-force reference for correction, UMI rules, enrichment calibration, end to end)
+examples/       run_example.py, benchmark.py
+results/        example outputs (count tables, enrichment, QC, report.html) and benchmark CSVs
+docs/           figures
+```
+
+Simulated FASTQ files are written to `data/` and not committed; the scripts regenerate them with fixed seeds.
+
+## References
+
+- Smith T, Heger A, Sudbery I. UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy. *Genome Res.* 2017, 27, 491-499.
+- Rubin AF, et al. A statistical framework for analyzing deep mutational scanning data. *Genome Biol.* 2017, 18, 150 (Enrich2).
+- Fowler DM, Fields S. Deep mutational scanning: a new style of protein science. *Nat. Methods* 2014, 11, 801-807.
+- Benjamini Y, Hochberg Y. Controlling the false discovery rate. *J. R. Stat. Soc. B* 1995, 57, 289-300.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

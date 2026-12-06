@@ -1,0 +1,38 @@
+{
+  "n_library_barcodes": 1800,
+  "n_variants": 600,
+  "count_type": "molecules",
+  "level": "variant",
+  "metric": "levenshtein",
+  "max_distance": 1,
+  "umi_method": "directional",
+  "pairs": [
+    [
+      "pre_rep1",
+      "post_rep1"
+    ],
+    [
+      "pre_rep2",
+      "post_rep2"
+    ]
+  ],
+  "s0": {
+    "r1": 0.15825908102184935,
+    "r2": 0.0
+  },
+  "replicate_correlation": [
+    {
+      "rep_a": 1,
+      "rep_b": 2,
+      "n": 600,
+      "pearson": 0.8962536569733525,
+      "spearman": 0.20283177411474057
+    }
+  ],
+  "n_scored": 600,
+  "n_low_coverage": 0,
+  "n_hits_enriched": 30,
+  "n_hits_depleted": 28,
+  "whitelist_collisions": 0,
+  "jackpot_barcodes": 19
+}

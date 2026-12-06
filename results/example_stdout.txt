@@ -1,0 +1,17 @@
+Simulated 4 samples, 1,207,804 read pairs, 1,800 barcodes / 600 variants (SYNTHETIC)
+pre_rep1: 301,182 reads, 271,650 with barcode, 271,636 assigned (3.4 s)
+post_rep1: 302,292 reads, 272,921 with barcode, 272,910 assigned (3.3 s)
+pre_rep2: 301,641 reads, 272,718 with barcode, 272,699 assigned (3.3 s)
+post_rep2: 302,689 reads, 273,545 with barcode, 273,524 assigned (3.3 s)
+
+Assignment (pre_rep1): clean reads correct 100.0000%; reads with a barcode error: 3,998 -> corrected 99.6%, wrong 0.00%, unassigned 0.4%, ambiguous 0.0%
+Molecules pre_rep1: median |rel. error| 2.70%, total ratio 0.9696
+Molecules post_rep1: median |rel. error| 2.50%, total ratio 0.9700
+Molecules pre_rep2: median |rel. error| 2.68%, total ratio 0.9703
+Molecules post_rep2: median |rel. error| 2.35%, total ratio 0.9708
+Variant hits: 58 called, 58 true, 0 false; precision 1.000, recall 0.967 (60 true effects); null p<0.05 0.080; effect RMSE 0.178 log2
+Barcode-level hits: precision 1.000, recall 0.911
+Replicate correlation (variants): [{'rep_a': 1, 'rep_b': 2, 'n': 600, 'pearson': 0.8962536569733525, 'spearman': 0.20283177411474057}]
+Jackpots: 20 planted, 18 of them flagged, 1 other barcodes flagged
+
+Outputs in results/example; report: results/example/report.html

@@ -1,0 +1,42 @@
+# Benchmark summary (simulated data)
+
+## A. Error correction (mean of pre_rep1, post_rep1; seed 7)
+                          erroneous_correct  erroneous_wrong  erroneous_unassigned  erroneous_ambiguous  all_correct  all_wrong   seconds
+metric      max_distance                                                                                                                 
+hamming     1                      0.387074              0.0              0.612926                  0.0     0.990921        0.0  3.164224
+levenshtein 1                      0.996897              0.0              0.003103                  0.0     0.999954        0.0  3.332954
+            2                      1.000000              0.0              0.000000                  0.0     1.000000        0.0  3.683328
+none        0                      0.000000              0.0              1.000000                  0.0     0.985187        0.0  3.176696
+
+## B. Hit calling, 5 seeds
+                            precision              recall                       fp         null_p_below_0.05                     effect_rmse                    
+                                 mean  min  max      mean       min       max mean min max              mean       min       max        mean       min       max
+scoring                                                                                                                                                         
+molecules_directional             1.0  1.0  1.0  0.960000  0.933333  0.983333  0.0   0   0          0.057037  0.035185  0.085185    0.193595  0.164203  0.230607
+molecules_directional_no_s0       1.0  1.0  1.0  0.963333  0.950000  0.983333  0.0   0   0          0.120000  0.109259  0.133333    0.191587  0.160799  0.223753
+molecules_unique                  1.0  1.0  1.0  0.960000  0.933333  0.983333  0.0   0   0          0.058889  0.022222  0.088889    0.194959  0.169958  0.220962
+reads                             1.0  1.0  1.0  0.950000  0.933333  0.966667  0.0   0   0          0.091111  0.064815  0.109259    0.251227  0.227110  0.299253
+
+## B. Molecule counts vs truth (20 samples)
+            median_abs_rel_error           total_ratio          
+                            mean       max        mean       max
+method                                                          
+directional             0.025429  0.027027    0.970147  0.971468
+reads                   1.801663  1.814624    2.827893  2.838002
+unique                  0.022160  0.023256    0.977596  0.978407
+
+## C. Depth sweep (seed 21)
+ molecules_per_sample  molecules_per_barcode  n_low_coverage  rep_pearson  n_true_effects  n_called  tp  fp  fn  precision   recall  null_fp_rate  null_p_below_0.05  effect_rmse  effect_pearson  all_pearson
+                15000               8.333333              84     0.644557              60        43  43   0  17        1.0 0.716667           0.0           0.038627     0.410780        0.979099     0.856563
+                30000              16.666667               4     0.733296              60        54  54   0   6        1.0 0.900000           0.0           0.016791     0.336888        0.986936     0.923667
+                60000              33.333333               0     0.824808              60        59  59   0   1        1.0 0.983333           0.0           0.031481     0.255906        0.992757     0.957300
+               120000              66.666667               0     0.880186              60        58  58   0   2        1.0 0.966667           0.0           0.057407     0.171466        0.996729     0.971858
+               240000             133.333333               0     0.924683              60        59  59   0   1        1.0 0.983333           0.0           0.074074     0.171088        0.997010     0.980438
+
+## D. UMI errors (mean of pre_rep1, post_rep1; seed 7)
+                               median_abs_rel_error  total_ratio
+qc                method                                        
+default QC        directional              0.026014     0.969821
+                  unique                   0.022566     0.977361
+no quality filter directional              0.000000     0.994590
+                  unique                   0.026334     1.025862
