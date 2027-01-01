@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/rayliulhr/ngs-barcode-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/rayliulhr/ngs-barcode-analysis/actions/workflows/tests.yml)
 
-**[Try the interactive demo on Hugging Face](https://huggingface.co/spaces/rayliulhr/omics-counts?project=ngs-barcode-analysis).** Add copies of one molecule and compare its share of reads with its share of unique labels.
+**[Try the interactive demo on Hugging Face](https://huggingface.co/spaces/rayliulhr/omics-counts?project=ngs-barcode-analysis).** Add copies of one molecule and compare its share of reads with its share of unique labels. [Project on my website](https://hongruiliu.org/code.html#barcodes)
 
 `bcscreen` is a small, tested Python package and command-line tool for the counting side of pooled NGS screens with DNA-barcoded libraries, such as variant libraries, deep mutational scans or barcoded protein libraries. It turns FASTQ files into barcode and UMI counts, corrects sequencing errors against the library design, removes PCR duplicates, scores enrichment between pre- and post-selection samples, and writes QC tables and an HTML report.
 
