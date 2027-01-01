@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/rayliulhr/ngs-barcode-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/rayliulhr/ngs-barcode-analysis/actions/workflows/tests.yml)
 
+**[Try the interactive demo on Hugging Face](https://huggingface.co/spaces/rayliulhr/omics-counts?project=ngs-barcode-analysis).** Add copies of one molecule and compare its share of reads with its share of unique labels.
+
 `bcscreen` is a small, tested Python package and command-line tool for the counting side of pooled NGS screens with DNA-barcoded libraries, such as variant libraries, deep mutational scans or barcoded protein libraries. It turns FASTQ files into barcode and UMI counts, corrects sequencing errors against the library design, removes PCR duplicates, scores enrichment between pre- and post-selection samples, and writes QC tables and an HTML report.
 
 > **Data:** the validation uses **synthetic** reads from the simulator in `bcscreen.simulate`, which knows the true barcode, UMI, molecule count and effect behind every read. One public data set (the Enrich2 example subset of a BRCA1 deep mutational scan, CC-BY-SA-4.0) is also analysed; it is downloaded by a script and not redistributed (see [Public data check](#public-data-check-brca1-deep-mutational-scan)). No laboratory data of the author are used. Simulated numbers show how the software behaves on simulated screens, not results of a real selection.
